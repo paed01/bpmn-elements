@@ -15,7 +15,7 @@ const repoRoot = resolvePath(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(resolvePath(repoRoot, 'package.json'), 'utf8'));
 const reexportSubmodules = Object.entries(pkg.exports)
   .filter(([subpath]) => subpath !== '.' && subpath !== './errors')
-  .map(([subpath, entry]) => ({ name: subpath.slice(2), source: entry.import }));
+  .map(([subpath, entry]) => ({ name: subpath.slice(2), source: entry.default }));
 
 // Point dts-buddy at hand-written bundle entries that re-export the runtime
 // classes from `src/*.js`. The root entry carries every public name so the

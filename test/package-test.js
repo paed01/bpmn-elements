@@ -10,7 +10,7 @@ const cwd = process.cwd();
 describe('package exports', () => {
   describe('events', () => {
     it('exports expected', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['./events'].import));
+      const modules = await import(resolve(cwd, pkg.exports['./events'].default));
       expect(Object.keys(modules)).to.have.same.members([
         'BoundaryEvent',
         'BoundaryEventBehaviour',
@@ -28,7 +28,7 @@ describe('package exports', () => {
 
   describe('event definitions', () => {
     it('exports expected', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['./eventDefinitions'].import));
+      const modules = await import(resolve(cwd, pkg.exports['./eventDefinitions'].default));
       expect(Object.keys(modules)).to.have.same.members([
         'CancelEventDefinition',
         'CompensateEventDefinition',
@@ -44,33 +44,25 @@ describe('package exports', () => {
       ]);
     });
 
-    it('commonjs exports expected', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['./eventDefinitions'].require));
-      expect(Object.keys(modules)).to.include.members([
-        'CancelEventDefinition',
-        'CompensateEventDefinition',
-        'ConditionalEventDefinition',
-        'ErrorEventDefinition',
-        'EscalationEventDefinition',
-        'LinkEventDefinition',
-        'MessageEventDefinition',
-        'SignalEventDefinition',
-        'TerminateEventDefinition',
-        'TimerEventDefinition',
-      ]);
+    it('commonjs require shares the module with import', async () => {
+      const imported = await import('bpmn-elements/eventDefinitions');
+      const required = nodeRequire('bpmn-elements/eventDefinitions');
+
+      expect(Object.keys(required)).to.have.same.members(Object.keys(imported));
+      expect(required.TimerEventDefinition).to.equal(imported.TimerEventDefinition);
     });
   });
 
   describe('flows', () => {
     it('exports expected', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['./flows'].import));
+      const modules = await import(resolve(cwd, pkg.exports['./flows'].default));
       expect(Object.keys(modules)).to.have.same.members(['Association', 'MessageFlow', 'SequenceFlow']);
     });
   });
 
   describe('gateways', () => {
     it('exports expected', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['./gateways'].import));
+      const modules = await import(resolve(cwd, pkg.exports['./gateways'].default));
       expect(Object.keys(modules)).to.have.same.members([
         'EventBasedGateway',
         'EventBasedGatewayBehaviour',
@@ -86,7 +78,7 @@ describe('package exports', () => {
 
   describe('root', () => {
     it('exports Expressions, the default environment expression handler', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['.'].import));
+      const modules = await import(resolve(cwd, pkg.exports['.'].default));
 
       expect(modules).to.have.property('Expressions').that.is.a('function');
 
@@ -97,7 +89,7 @@ describe('package exports', () => {
 
   describe('tasks', () => {
     it('exports expected', async () => {
-      const modules = await import(resolve(cwd, pkg.exports['./tasks'].import));
+      const modules = await import(resolve(cwd, pkg.exports['./tasks'].default));
       expect(Object.keys(modules)).to.have.same.members([
         'AdHocSubProcess',
         'AdHocSubProcessBehaviour',

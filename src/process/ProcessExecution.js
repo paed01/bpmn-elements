@@ -2,16 +2,7 @@ import { ProcessApi } from '../Api.js';
 import { cloneContent, cloneMessage, pushParent } from '../messageHelper.js';
 import { getUniqueId } from '../shared.js';
 import { ActivityTracker } from '../Tracker.js';
-import {
-  K_ACTIVATED,
-  K_COMPLETED,
-  K_EXECUTE_MESSAGE,
-  K_MESSAGE_HANDLERS,
-  K_STATUS,
-  K_STOPPED,
-  STATE_VERSION,
-  K_PARENT,
-} from '../constants.js';
+import { K_ACTIVATED, K_COMPLETED, K_EXECUTE_MESSAGE, K_MESSAGE_HANDLERS, K_STATUS, K_STOPPED, K_PARENT } from '../constants.js';
 
 const K_ACTIVITY_Q = Symbol.for('activityQ');
 const K_ELEMENTS = Symbol.for('elements');
@@ -1157,15 +1148,15 @@ ProcessExecution.prototype._discardArmedStartEvents = function discardArmedStart
 };
 
 /**
- * On resume of a state from an older major, discard start events left armed when another entry
- * point already won before recovery. The winning start event's `activity.end` cannot replay, so
- * the live discard trigger never fires.
+ * On resume of a state saved before v18, when start events became mutually exclusive, discard
+ * start events left armed when another entry point already won before recovery. The winning start
+ * event's `activity.end` cannot replay, so the live discard trigger never fires.
  * @internal
  */
 ProcessExecution.prototype._reconcileStartEvents = function reconcileStartEvents() {
   const elements = this[K_ELEMENTS];
   if (elements.startEventCount <= 1) return;
-  if (!(this[K_RECOVERED_VERSION] < STATE_VERSION)) return;
+  if (!(this[K_RECOVERED_VERSION] < 18)) return;
 
   for (const child of elements.children) {
     if (child.isStartEvent && child.counters.taken) {

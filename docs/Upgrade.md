@@ -1,5 +1,38 @@
 # Upgrade guide
 
+## v18 → v19
+
+Version 19 drops support for node 20 and with it the transpiled CommonJS build: the package is published as ES modules only. Execution behaviour, api, and type declarations are unchanged, so a host that imports the package on node 22 or later upgrades without changes.
+
+### Node 22 is required
+
+Node 20 is no longer supported or tested. The package declares `engines.node` as `>=22`, so installing on an older version warns or fails, depending on the package manager and its engine settings.
+
+### No CommonJS build
+
+The `dist` folder with the transpiled CommonJS build is no longer published. Package `main` and all `exports` — the root, `errors`, `events`, `eventDefinitions`, `flows`, `gateways`, and `tasks` — resolve to the ES module source in `src`, for `import` and `require` alike.
+
+A CommonJS host keeps its `require` calls, node loads the ES modules natively:
+
+```javascript
+// v18 and v19
+const { Definition } = require('bpmn-elements');
+const { ActivityError } = require('bpmn-elements/errors');
+```
+
+Things to look out for:
+
+- requiring an ES module works without flags from node 22.12. Node 22.0 through 22.11 need `--experimental-require-module`, or a switch to `import`.
+- tooling that brings its own CommonJS loader instead of using node's — some test runners and bundlers — is now served ES module source and must be set up to load or transform it.
+- anything that points at a file under `dist` by path, e.g. a bundler alias, must point at the corresponding file under `src`.
+- `require` and `import` now share one module instance. A host mixing the two no longer loads two copies of the library, so identity checks such as `err instanceof ActivityError` hold regardless of how the class was loaded.
+
+### Resuming state saved by v18
+
+States saved by v18 are recovered and resumed as they are, there is nothing to migrate. Saving again stamps the state with `stateVersion` 19.
+
+States saved by v17 or older still go through the migrations described in [Resuming state saved by v17](#resuming-state-saved-by-v17).
+
 ## v17 → v18
 
 Version 18 refactors parallel gateway convergence and removes sequence flow discards altogether. Most diagrams run unchanged, but hosts that listen for discard events, assert `discarded` counters, or rely on multiple start events all running need attention.

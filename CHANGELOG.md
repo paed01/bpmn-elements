@@ -1,5 +1,16 @@
 # Changelog
 
+## v19.0.0
+
+### Breaking
+
+- drop support for node 20, node 22 is the lowest supported version and declared as package `engines`
+- remove the transpiled CommonJS build: the `dist` folder is no longer published, and package `main` and all `exports` resolve to the ES module source in `src`. A CommonJS host can still `require('bpmn-elements')` and its subpaths, node loads the ES modules natively (unflagged since node 22.12)
+
+### Changes
+
+- saved state is stamped with `stateVersion` 19. States saved by v18 recover and resume as is: the start event reconciliation on resume is tied to states older than v18 instead of to any older major
+
 ## v18.1.2
 
 - add pkg `browser` instruction

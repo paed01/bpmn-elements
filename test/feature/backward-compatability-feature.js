@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import { Definition } from 'bpmn-elements';
 import factory from '../helpers/factory.js';
 import testHelpers from '../helpers/testHelpers.js';
+import pkg from '../../package.json' with { type: 'json' };
 
 const motherOfAllSource = factory.resource('mother-of-all.bpmn');
 
@@ -262,6 +263,10 @@ Feature('Backward compatability', () => {
 
     Then('it is stamped with a positive state version', () => {
       expect(state.stateVersion).to.be.a('number').that.is.above(0);
+    });
+
+    And('the state version is the package major', () => {
+      expect(state.stateVersion).to.equal(Number(pkg.version.split('.')[0]));
     });
   });
 });

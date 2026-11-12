@@ -569,6 +569,62 @@ Feature('Multiple start events', () => {
     });
   });
 
+  Scenario('Recover a v18 state saved while all entry points are armed on a second run', () => {
+    let definition;
+    Given('a process that completed once through the first start event', async () => {
+      definition = new Definition(await testHelpers.context(startAndReceiveSource));
+      const completed = definition.waitFor('leave');
+      definition.run();
+      definition.signal({ id: 'Signal1' });
+      definition.sendMessage({ id: 'Message1' });
+      await completed;
+    });
+
+    let state;
+    And('it is ran again and stopped while all entry points are armed', () => {
+      definition.run();
+      definition.stop();
+      state = JSON.parse(JSON.stringify(definition.getState()));
+    });
+
+    And('the state is stamped by v18, where start events already are mutually exclusive', () => {
+      state.stateVersion = 18;
+    });
+
+    let recovered, leave;
+    When('the state is recovered and resumed', async () => {
+      recovered = new Definition(await testHelpers.context(startAndReceiveSource)).recover(state);
+      leave = recovered.waitFor('leave');
+      recovered.resume();
+    });
+
+    Then('all entry points are still armed', () => {
+      expect(recovered.getPostponed().map(({ id }) => id)).to.have.members(['start1', 'start2', 'receive']);
+    });
+
+    When('the second start event is signaled', () => {
+      recovered.signal({ id: 'Signal2' });
+    });
+
+    Then('the second start event ran and the first is discarded as an alternative entry point', () => {
+      expect(recovered.getActivityById('start2').counters).to.include({ taken: 1, discarded: 1 });
+      expect(recovered.getActivityById('start1').counters).to.include({ taken: 1, discarded: 1 });
+    });
+
+    And('only the receive task is left armed', () => {
+      expect(recovered.getPostponed().map(({ id }) => id)).to.deep.equal(['receive']);
+    });
+
+    When('the receive task is signaled with its message', () => {
+      recovered.sendMessage({ id: 'Message1' });
+    });
+
+    Then('the recovered process completed', async () => {
+      await leave;
+      expect(recovered.counters).to.include({ completed: 2 });
+    });
+  });
+
   Scenario('A timer start event combined with a signal start event', () => {
     const source = `<?xml version="1.0" encoding="UTF-8"?>
     <definitions id="def" xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="http://bpmn.io/schema/bpmn">
