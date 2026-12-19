@@ -32,7 +32,7 @@ Shared activity behaviour.
 
 All activities except EventBasedGateway share this lifecycle. The EventBasedGateway takes care of it's own outbound in the Behaviour.
 
-![Activity lifecycle](https://raw.github.com/paed01/bpmn-elements/master/docs/activity-lifecycle.png)
+![Activity lifecycle](https://raw.github.com/paed01/bpmn-elements/main/docs/activity-lifecycle.png)
 
 ## `new Activity(Behaviour, activityDefinition, context)`
 

@@ -18,7 +18,7 @@ Shared activity execution.
 
 <!-- /toc -->
 
-![Activity execution](https://raw.github.com/paed01/bpmn-elements/master/docs/activity-execution.png)
+![Activity execution](https://raw.github.com/paed01/bpmn-elements/main/docs/activity-execution.png)
 
 ## `new ActivityExecution(activity, context)`
 
